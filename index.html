@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Garden for You</title>
+    <style>
+        :root {
+            --bloom-pink: #d4a5a5;
+            --soft-cream: #fdfcfb;
+            --text-gray: #5a5a5a;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            font-family: 'Georgia', serif;
+            color: var(--text-gray);
+            overflow: hidden;
+        }
+
+        /* Envelope Styling */
+        #card-wrapper {
+            perspective: 1000px;
+            z-index: 20;
+            text-align: center;
+        }
+
+        .envelope {
+            width: 280px;
+            height: 180px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .envelope:hover { transform: scale(1.05) rotate(-2deg); }
+
+        /* Gallery & Bloom Transition */
+        #surprise-content {
+            display: none;
+            max-width: 450px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .bloom-animation {
+            animation: bloom 1.5s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards;
+        }
+
+        @keyframes bloom {
+            0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Polaroid Gallery */
+        .gallery-container {
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .polaroid-frame {
+            background: white;
+            padding: 15px 15px 50px 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            display: none; /* Controlled by JS */
+            transform: rotate(-2deg);
+        }
+
+        .polaroid-frame.active {
+            display: block;
+        }
+
+        .bouquet-img {
+            width: 280px;
+            height: 350px;
+            object-fit: cover;
+            display: block;
+            border-radius: 2px;
+        }
+
+        .polaroid-caption {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.4rem;
+            margin-top: 15px;
+            color: #777;
+        }
+
+        /* Gallery Arrows */
+        .nav-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--bloom-pink);
+            font-size: 1.2rem;
+            z-index: 100;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover { background: white; }
+        .prev { left: -60px; }
+        .next { right: -60px; }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(8px);
+            margin-top: 15px;
+            min-height: 100px;
+        }
+
+        /* Surprise Button */
+        #date-button {
+            display: none;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: var(--bloom-pink);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Georgia', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(212, 165, 165, 0.4);
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .hidden { display: none !important; }
+        .petal { position: fixed; pointer-events: none; z-index: 5; }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="card-wrapper" onclick="openGift()">
+        <div class="envelope">
+            <div style="font-size: 50px;">💌</div>
+        </div>
+        <p style="margin-top: 15px; font-size: 0.8rem; letter-spacing: 2px; color: #888;">CLICK TO OPEN</p>
+    </div>
+
+    <div id="surprise-content">
+        <div class="gallery-container">
+            <button class="nav-btn prev" onclick="changeSlide(-1)">❮</button>
+            
+            <div class="polaroid-frame active">
+                <img src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=500" class="bouquet-img">
+                <p class="polaroid-caption">A little color for your day</p>
+            </div>
+            
+            <div class="polaroid-frame">
+                <img src="https://images.unsplash.com/photo-1591886960571-74d43a9d4166?w=500" class="bouquet-img">
+                <p class="polaroid-caption">Wild and beautiful</p>
+            </div>
+
+            <div class="polaroid-frame">
+                <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500" class="bouquet-img">
+                <p class="polaroid-caption">Just like you</p>
+            </div>
+
+            <button class="nav-btn next" onclick="changeSlide(1)">❯</button>
+        </div>
+
+        <div class="message-box">
+            <h1 style="color: var(--bloom-pink); margin: 0 0 10px 0;">For You</h1>
+            <div id="typewriter" style="font-style: italic; line-height: 1.6;"></div>
+            
+            <a href="https://www.google.com/maps" id="date-button" target="_blank">See Your Next Surprise ✨</a>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.polaroid-frame');
+        const message = "I wanted to send you a whole garden today. Each one of these reminded me of how much you brighten my world. Hope they make you smile!";
+        let charIndex = 0;
+
+        function openGift() {
+            document.getElementById('bg-music').play().catch(e => console.log("Audio waiting for user"));
+            document.getElementById('card-wrapper').classList.add('hidden');
+            const content = document.getElementById('surprise-content');
+            content.style.display = 'block';
+            content.classList.add('bloom-animation');
+            
+            setTimeout(typeWriter, 1000);
+            for(let i=0; i<30; i++) { setTimeout(createPetal, i * 150); }
+        }
+
+        function changeSlide(direction) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + direction + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        function typeWriter() {
+            if (charIndex < message.length) {
+                document.getElementById("typewriter").innerHTML += message.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 50);
+            } else {
+                // Show the surprise button when typing is done
+                document.getElementById('date-button').style.display = 'inline-block';
+            }
+        }
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.innerHTML = '🌸';
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.top = '-5vh';
+            petal.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            const duration = Math.random() * 5 + 5;
+            petal.style.transition = `transform ${duration}s linear, top ${duration}s linear`;
+            document.body.appendChild(petal);
+            setTimeout(() => {
+                petal.style.top = '105vh';
+                petal.style.transform = `rotate(${Math.random() * 1000}deg) translateX(${Math.random() * 100 - 50}px)`;
+            }, 50);
+            setTimeout(() => petal.remove(), duration * 1000);
+        }
+    </script>
+</body>
+</html>
